@@ -1,7 +1,6 @@
 # eigensoftware/homebrew-dais
 
-Homebrew tap for [Dais](https://github.com/eigensoftware/dais) — a control panel
-for running an autonomous multi-agent software company.
+Homebrew tap for [Dais](https://dais.sh) ([github.com/eigensoftware/dais](https://github.com/eigensoftware/dais)) — authored state machines, founder gates, an 18-tool MCP server for [T3 Code](https://t3.codes), and a dual-theme 3D headquarters.
 
 ## Install
 
@@ -18,13 +17,16 @@ brew install dais
 
 ## After installing
 
-Dais orchestrates headless [Claude Code](https://docs.claude.com/en/docs/claude-code)
-agents — install that CLI separately (it is not distributed via Homebrew). Then
-create a workspace to operate on:
+Initialize a workspace, scaffold a department, and open the local 3D HQ:
 
 ```sh
 dais init ~/my-company
-dais status
+mkdir -p ~/.dais && echo "home=$HOME/my-company" > ~/.dais/config
+dais scaffold product --template coding
+dais lint
+dais web
 ```
 
-See the [main repository](https://github.com/eigensoftware/dais) for docs.
+Then register Dais as an MCP server in [T3 Code](https://t3.codes) with `command: "dais"`, `args: ["mcp"]`.
+
+See [dais.sh/docs.html](https://dais.sh/docs.html) for the full documentation.

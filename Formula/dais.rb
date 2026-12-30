@@ -1,36 +1,46 @@
 class Dais < Formula
-  desc "Control panel for an autonomous multi-agent software company"
-  homepage "https://github.com/eigensoftware/dais"
-  url "https://github.com/eigensoftware/dais/archive/refs/tags/v0.4.1.tar.gz"
-  sha256 "1aa12f37a72ced668a57eb8641aa5125a72c89d583ea96306f5099df542f94ed"
+  desc "State machines, founder gates, and 3D HQ for T3 Code"
+  homepage "https://dais.sh"
+  url "https://github.com/eigensoftware/dais/archive/refs/tags/v2.0.0.tar.gz"
+  sha256 "2212043bd33668c9da32597c519c35a7853ff4f80d5b978c837c6c38e99c825d"
   license "MIT"
   head "https://github.com/eigensoftware/dais.git", branch: "main"
 
   # No formula dependencies: the harness is pure Python stdlib and runs on macOS's system
-  # python3 (which Homebrew's Command Line Tools requirement guarantees); git and sqlite3 ship
-  # with macOS. The one real runtime dep — the Claude Code CLI — is not on Homebrew (see caveats).
+  # python3 (guaranteed by Command Line Tools); git and sqlite3 ship with macOS.
+  # The built 3D HQ frontend is precompiled under web/dist/.
 
   def install
-    # The `dais` launcher sources harness/lib.sh, so the script and harness/ must stay siblings.
-    # libexec preserves that layout; the bin symlink is resolved back to it at runtime.
+    # The `dais` launcher resolves sibling harness/ and web/dist/ relative to itself.
     libexec.install "dais", "harness", "design", "README.md", "LICENSE"
+    (libexec/"web").install "web/dist"
     (libexec/"VERSION").write "v#{version}"
     bin.install_symlink libexec/"dais"
   end
 
   def caveats
     <<~EOS
-      Dais runs headless coding agents — install the provider CLI(s) separately:
-        Claude Code (default provider):   https://docs.claude.com/en/docs/claude-code
-        codex (optional, provider: openai): https://developers.openai.com/codex/cli
+      Dais manages company state machines, founder gates, and 3D HQ while T3 Code
+      runs your agents:
+        T3 Code: https://t3.codes
 
-      Create a workspace to operate on:
+      Get started:
         dais init ~/my-company
-      Point dais at it via ~/.dais/config (home=…) or the DAIS_HOME environment variable.
+        mkdir -p ~/.dais && echo "home=$HOME/my-company" > ~/.dais/config
+        dais scaffold product --template coding
+        dais web
+
+      Register Dais as an MCP server in T3 Code:
+        { "command": "#{opt_bin}/dais", "args": ["mcp"] }
     EOS
   end
 
   test do
     assert_match "v#{version}", shell_output("#{bin}/dais version")
+    assert_predicate libexec/"web/dist/index.html", :exist?
+    ENV["DAIS_HOME"] = (testpath/"ws").to_s
+    system bin/"dais", "init", testpath/"ws"
+    system bin/"dais", "scaffold", "product", "--template", "coding"
+    system bin/"dais", "lint"
   end
 end
