@@ -1,8 +1,8 @@
 class Dais < Formula
   desc "State machines, founder gates, and 3D HQ for T3 Code"
   homepage "https://dais.sh"
-  url "https://github.com/eigensoftware/dais/archive/refs/tags/v2.0.0.tar.gz"
-  sha256 "2212043bd33668c9da32597c519c35a7853ff4f80d5b978c837c6c38e99c825d"
+  url "https://github.com/eigensoftware/dais/archive/refs/tags/v2.1.0.tar.gz"
+  sha256 "4db1bfe8a1a19fb3fef4578cd74c731da79ff6f7d477f1986c355868d2872af4"
   license "MIT"
   head "https://github.com/eigensoftware/dais.git", branch: "main"
 
